@@ -11,11 +11,14 @@ BrowserViz(
   title = "BrowserViz",
   browserFile,
   quiet = TRUE,
-  httpQueryProcessingFunction = NULL
+  httpQueryProcessingFunction = NULL,
+  openBrowser = TRUE,
+  connectionTimeout = Inf
 )
 }
 \arguments{
-\item{host}{character The constructor will open an http/websocket port here for web browsers to connect to.  localhost by default}
+\item{host}{character The constructor will open an http/websocket port here for web browsers to connect to.
+localhost by default}
 
 \item{portRange}{The constructor looks for a free websocket port in this range.  10000:10100 by default}
 
@@ -27,6 +30,20 @@ BrowserViz(
 
 \item{httpQueryProcessingFunction}{a function, default NULL, provides subclasses with the
 opportunity to execute code on the http server created here.}
+
+\item{openBrowser}{logical, TRUE by default.  If TRUE, the constructor calls
+\code{browseURL} to open the app in your default web browser.  If FALSE, no browser
+is launched; instead the URL is reported with \code{message} so you can open it
+yourself, for instance in a headless browser running on the same (remote) machine
+as your R session.}
+
+\item{connectionTimeout}{numeric, seconds to wait for the browser to establish the
+websocket connection.  \code{Inf} by default, preserving the historical behavior of
+waiting indefinitely.  With a finite value, if no browser connects within that many
+seconds the httpuv server started by the constructor is stopped (freeing the port)
+and an error mentioning the URL is raised.  The timeout covers the wait for the
+connection only; the constructor first pauses about 2 seconds after starting the
+server, so the total time before the error is roughly \code{connectionTimeout + 2}.}
 }
 \value{
 An object of the BrowserViZ class
@@ -45,10 +62,10 @@ This constructor function:
 }
 \examples{
 library(BrowserViz)
-browserVizBrowserFile <- system.file(package="BrowserViz", "browserCode", "dist", "bvDemoApp.html")
-if(BrowserViz::webBrowserAvailableForTesting()){
-  bvApp <- BrowserViz(browserFile=browserVizBrowserFile, quiet=TRUE)
-  data <- list(lowercase=letters, uppercase=LETTERS)
+browserVizBrowserFile <- system.file(package = "BrowserViz", "browserCode", "dist", "bvDemoApp.html")
+if (BrowserViz::webBrowserAvailableForTesting()) {
+  bvApp <- BrowserViz(browserFile = browserVizBrowserFile, quiet = TRUE)
+  data <- list(lowercase = letters, uppercase = LETTERS)
   json.returned <- roundTripTest(bvApp, data)
   data.returned <- fromJSON(json.returned)
   stopifnot(identical(data, data.returned))

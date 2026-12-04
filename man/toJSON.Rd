@@ -22,6 +22,6 @@ jeroen ooms suggestion, creating this wrapper
 }
 \examples{
 
- toJSON(data.frame(a=8:10, b=LETTERS[8:10], stringsAsFactors=FALSE))
+toJSON(data.frame(a = 8:10, b = LETTERS[8:10], stringsAsFactors = FALSE))
 
 }

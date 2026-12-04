@@ -17,6 +17,6 @@ Transform JSON string into a native R object
 }
 \examples{
 
- fromJSON(toJSON(data.frame(a=8:10, b=LETTERS[8:10], stringsAsFactors=FALSE)))
+fromJSON(toJSON(data.frame(a = 8:10, b = LETTERS[8:10], stringsAsFactors = FALSE)))
 
 }

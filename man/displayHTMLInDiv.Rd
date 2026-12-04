@@ -19,10 +19,10 @@ Ask the browser to display html markup in the specified div
 }
 \examples{
 library(BrowserViz)
-browserVizBrowserFile <- system.file(package="BrowserViz", "browserCode", "dist", "bvDemoApp.html")
-if(BrowserViz::webBrowserAvailableForTesting()){
-  bvApp <- BrowserViz(browserFile=browserVizBrowserFile, quiet=TRUE)
-  data <- list(lowercase=letters, uppercase=LETTERS)
+browserVizBrowserFile <- system.file(package = "BrowserViz", "browserCode", "dist", "bvDemoApp.html")
+if (BrowserViz::webBrowserAvailableForTesting()) {
+  bvApp <- BrowserViz(browserFile = browserVizBrowserFile, quiet = TRUE)
+  data <- list(lowercase = letters, uppercase = LETTERS)
   json.returned <- roundTripTest(bvApp, data)
   html <- sprintf("<h3>round trip of json-encoded data, \%d chars</h3>",
                   nchar(json.returned))
