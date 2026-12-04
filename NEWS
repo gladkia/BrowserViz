@@ -1,3 +1,10 @@
+CHANGES IN VERSION 2.37.1
+-------------------------
+
+    o BrowserViz() gains openBrowser (default TRUE) and connectionTimeout (default Inf),
+      so it can run where no local browser can reach the server, e.g. a firewalled
+      remote RStudio Server (#4). Defaults keep the previous behaviour.
+
 CHANGES IN VERSION 2.35.1
 -------------------------
 

@@ -141,6 +141,18 @@ setupMessageHandlers <- function()
 #' @param quiet A logical variable controlling verbosity during execution
 #' @param httpQueryProcessingFunction a function, default NULL, provides subclasses with the
 #'   opportunity to execute code on the http server created here.
+#' @param openBrowser logical, TRUE by default.  If TRUE, the constructor calls
+#'   \code{browseURL} to open the app in your default web browser.  If FALSE, no browser
+#'   is launched; instead the URL is reported with \code{message} so you can open it
+#'   yourself, for instance in a headless browser running on the same (remote) machine
+#'   as your R session.
+#' @param connectionTimeout numeric, seconds to wait for the browser to establish the
+#'   websocket connection.  \code{Inf} by default, preserving the historical behavior of
+#'   waiting indefinitely.  With a finite value, if no browser connects within that many
+#'   seconds the httpuv server started by the constructor is stopped (freeing the port)
+#'   and an error mentioning the URL is raised.  The timeout covers the wait for the
+#'   connection only; the constructor first pauses about 2 seconds after starting the
+#'   server, so the total time before the error is roughly \code{connectionTimeout + 2}.
 #'
 #' @examples
 #' library(BrowserViz)
@@ -164,8 +176,12 @@ setupMessageHandlers <- function()
 #'
 
 BrowserViz = function(host = "localhost", portRange = 10000:10100, title = "BrowserViz", browserFile, quiet = TRUE,
-                      httpQueryProcessingFunction = NULL)
+                      httpQueryProcessingFunction = NULL, openBrowser = TRUE, connectionTimeout = Inf)
 {
+  stopifnot(is.logical(openBrowser), length(openBrowser) == 1, !is.na(openBrowser))
+  stopifnot(is.numeric(connectionTimeout), length(connectionTimeout) == 1,
+            !is.na(connectionTimeout), connectionTimeout > 0)
+
   BrowserViz.state$quiet <- quiet
   log("BrowserViz constructor starting with html file '%s'", browserFile)
   log("   html file exists? %s", file.exists(browserFile))
@@ -187,7 +203,13 @@ BrowserViz = function(host = "localhost", portRange = 10000:10100, title = "Brow
 
   sleepTime <- 2
   Sys.sleep(sleepTime);
-  browseURL(uri, browser = .getBrowser())
+
+  if (openBrowser) {
+     browseURL(uri, browser = .getBrowser())
+  } else {
+     message(sprintf(paste0("openBrowser=FALSE: not launching a browser. Open this URL yourself ",
+                            "(e.g. in a headless browser on this machine): %s"), uri))
+     }
 
   log("starting daemonized server on port %s", actualPort)
 
@@ -203,6 +225,15 @@ BrowserViz = function(host = "localhost", portRange = 10000:10100, title = "Brow
   while (!wsCon$open) {
      wait(obj, sleepTime)
      totalWait <- totalWait + (sleepTime / 1000)
+     if (totalWait >= connectionTimeout) {
+        wsCon$server$stop()   # free the port; do not leak the httpuv server
+        stop(sprintf(paste0("no browser websocket connection to %s within %.1f seconds ",
+                            "(connectionTimeout). The httpuv server has been stopped and ",
+                            "the port released. If no browser can reach this host/port ",
+                            "(e.g. a firewalled remote server), use openBrowser=FALSE and ",
+                            "open the URL yourself, for instance in a headless browser ",
+                            "running on this machine."), uri, connectionTimeout))
+        }
      }
 
   log("BrowserViz websocket ready after %6.2f seconds", totalWait);
