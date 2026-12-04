@@ -263,6 +263,9 @@ BrowserViz = function(host = "localhost", portRange = 10000:10100, title = "Brow
         port <- port + 1;
      } # while
 
+   if (!"WebServer" %in% class(server))   # every port in portRange is taken
+      return(list(server = NULL, port = NULL))
+
    actualPort <- server$getPort()
 
    list(server = server, port = actualPort)
